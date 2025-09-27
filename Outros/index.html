@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Carrossel de Vídeos – Hidrogênio Verde</title>
+  <link rel="icon" href="../icon.png" type="image/png" />
+
+  <!-- Google Fonts + Ícones -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #e0f7fa, #f5f7fa);
+      padding-top: 60px; /* espaço para a navbar */
+      transition: all 0.3s ease;
+    }
+
+    /* ===== Navbar ===== */
+    .navbar {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%;
+      height: 60px;
+      background: #264653;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      z-index: 1100; /* maior que o carrossel */
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+
+    .navbar h2 {
+      font-size: 1.2rem;
+      font-weight: 600;
+    }
+
+    .hamburger {
+      font-size: 1.8rem;
+      cursor: pointer;
+      color: #fff;
+    }
+
+    /* Menu lateral */
+    .side-menu {
+      position: fixed;
+      top: 0;
+      left: -250px; /* escondido inicialmente */
+      width: 250px;
+      height: 100%;
+      background: #2a9d8f;
+      color: #fff;
+      padding: 60px 20px;
+      transition: left 0.3s ease;
+      box-shadow: 2px 0 8px rgba(0,0,0,0.2);
+      z-index: 1200; /* garante que fique acima de tudo */
+    }
+
+    .side-menu.open {
+      left: 0;
+    }
+
+    .side-menu a {
+      display: block;
+      margin: 20px 0;
+      color: #fff;
+      text-decoration: none;
+      font-size: 1.1rem;
+      font-weight: 500;
+      transition: color 0.3s ease;
+    }
+
+    .side-menu a:hover {
+      color: #d1f0f3;
+    }
+
+    /* ===== Título ===== */
+    h1 {
+      margin: 20px 0 30px;
+      color: #264653;
+      font-weight: 700;
+      text-align: center;
+      font-size: 2rem;
+      z-index: 1;
+    }
+
+    /* ===== Carrossel ===== */
+    .carousel-container {
+      position: relative;
+      width: 90vw;
+      max-width: 1000px;
+      aspect-ratio: 16/9;
+      background: #000;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.4s ease;
+      margin-bottom: 40px;
+      z-index: 1; /* menor que o menu */
+    }
+
+    .vertical-mode {
+      width: 90vw;
+      max-width: 500px;
+      height: auto;
+      max-height: calc(100vh - 100px); /* não encosta na navbar */
+      aspect-ratio: auto;
+      border-radius: 20px;
+      margin: auto; /* centraliza vertical e horizontal */
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #000;
+      border-radius: 20px;
+      transition: opacity 0.6s ease;
+    }
+
+    .fade-out { opacity: 0; }
+
+    .arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 2.5rem;
+      color: #2a9d8f;
+      background: rgba(255, 255, 255, 0.9);
+      width: 55px;
+      height: 55px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+      z-index: 2; /* acima do vídeo mas abaixo do menu */
+    }
+
+    .arrow:hover {
+      background: #2a9d8f;
+      color: #fff;
+      transform: translateY(-50%) scale(1.1);
+    }
+
+    .arrow-left  { left: 15px; }
+    .arrow-right { right: 15px; }
+
+    /* ===== Responsividade ===== */
+    @media (max-width: 600px) {
+      body { padding-top: 50px; }
+
+      h1 { font-size: 1.6rem; }
+
+      .arrow {
+        width: 45px;
+        height: 45px;
+        font-size: 2rem;
+      }
+
+      .arrow-left  { left: 8px; }
+      .arrow-right { right: 8px; }
+
+      .carousel-container.vertical-mode {
+        margin-top: 0;
+        margin-bottom: 0;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Navbar com 3 traços -->
+  <nav class="navbar">
+    <h2>Hidrogênio Verde</h2>
+    <i class="fas fa-bars hamburger" id="hamburger"></i>
+  </nav>
+
+  <!-- Menu lateral oculto -->
+  <div class="side-menu" id="sideMenu">
+    <a href="../index.html">Página Inicial</a>
+    <a href="#">Vídeos</a>
+    <a href="https://wa.me/+5521988408926">Contato</a>
+  </div>
+
+  <h1 id="videos"><i class="fas fa-video" aria-hidden="true"></i> Assista aos Vídeos</h1>
+
+  <div class="carousel-container" id="carousel">
+    <button class="arrow arrow-left" id="prevBtn" aria-label="Vídeo anterior">
+      <i class="fas fa-chevron-left"></i>
+    </button>
+
+    <video id="videoPlayer" controls>
+      <source src="../videoderenatin.mp4" type="video/mp4">
+      Seu navegador não suporta a reprodução de vídeo.
+    </video>
+
+    <button class="arrow arrow-right" id="nextBtn" aria-label="Próximo vídeo">
+      <i class="fas fa-chevron-right"></i>
+    </button>
+  </div>
+
+  <script>
+    // Controle da Navbar
+    const hamburger = document.getElementById('hamburger');
+    const sideMenu  = document.getElementById('sideMenu');
+    hamburger.addEventListener('click', () => {
+      sideMenu.classList.toggle('open');
+      if(sideMenu.classList.contains('open')) {
+        document.body.style.overflow = 'hidden'; // bloqueia scroll
+      } else {
+        document.body.style.overflow = 'auto';   // libera scroll
+      }
+    });
+
+    // Vídeos do carrossel
+    const videos = [
+      { src: "../videoderenatin.mp4", type: "video/mp4", vertical: true },
+      { src: "../RXYA9277.MP4",      type: "video/mp4", vertical: false }
+    ];
+
+    let currentIndex = 0;
+    const videoPlayer = document.getElementById('videoPlayer');
+    const carousel    = document.getElementById('carousel');
+    const prevBtn     = document.getElementById('prevBtn');
+    const nextBtn     = document.getElementById('nextBtn');
+
+    function changeVideo(index) {
+      videoPlayer.classList.add('fade-out');
+      setTimeout(() => {
+        const v = videos[index];
+        videoPlayer.src  = v.src;
+        videoPlayer.type = v.type;
+        videoPlayer.load();
+        videoPlayer.play();
+        if (v.vertical) {
+          carousel.classList.add('vertical-mode');
+        } else {
+          carousel.classList.remove('vertical-mode');
+        }
+        videoPlayer.classList.remove('fade-out');
+      }, 600);
+    }
+
+    prevBtn.addEventListener('click', () => {
+      currentIndex = (currentIndex - 1 + videos.length) % videos.length;
+      changeVideo(currentIndex);
+    });
+
+    nextBtn.addEventListener('click', () => {
+      currentIndex = (currentIndex + 1) % videos.length;
+      changeVideo(currentIndex);
+    });
+  </script>
+</body>
+</html>
